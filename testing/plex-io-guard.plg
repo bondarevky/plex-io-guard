@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<PLUGIN name="plex-io-guard" version="u1.0042026.00211.00229.0.1756E6D6F756E74.00011" pluginURL="https://raw.githubusercontent.com/bondarevky/plex-io-guard/main/testing/plex-io-guard.plg">
-  <CHANGES>Plex IO Guard 2026.11.29-unmount.1 — testing. Source version: 2026.11.29-unmount.1.</CHANGES>
-  <FILE Name="/boot/config/plugins/plex-io-guard/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz">
-    <URL>https://github.com/bondarevky/plex-io-guard/releases/download/v2026.11.29-unmount.1/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz</URL>
-    <SHA256>6d8f77f151da9957ca59f9e4ed4e77b05c5d8cddfc9c4627bd789ed7078ad176</SHA256>
+<PLUGIN name="plex-io-guard" version="u1.0042026.00211.00229.0.1756E6D6F756E74.00012" pluginURL="https://raw.githubusercontent.com/bondarevky/plex-io-guard/main/testing/plex-io-guard.plg">
+  <CHANGES>Plex IO Guard 2026.11.29-unmount.2 — testing. Source version: 2026.11.29-unmount.2.</CHANGES>
+  <FILE Name="/boot/config/plugins/plex-io-guard/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz">
+    <URL>https://github.com/bondarevky/plex-io-guard/releases/download/v2026.11.29-unmount.2/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz</URL>
+    <SHA256>d4ed94553efe03ad8c711778c4e7932d3e5b477505a3d2d80ca476b4547f5eb1</SHA256>
   </FILE>
   <FILE Run="/bin/bash">
     <INLINE>
@@ -19,7 +19,7 @@ fi
 pig_log() {
   local timestamp message
   timestamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2&gt;/dev/null) || timestamp=unavailable
-  message="timestamp=$timestamp operation=install version=2026.11.29-unmount.1 phase=$1 result=$2 elapsed_s=$4 exit_code=$3"
+  message="timestamp=$timestamp operation=install version=2026.11.29-unmount.2 phase=$1 result=$2 elapsed_s=$4 exit_code=$3"
   # Закрытый stderr может послать PIPE. Отдельный writer получает сигнал сам,
   # не прерывая lifecycle shell и не меняя обработку сигналов его детей.
   (printf '%s\n' "$message") &gt;&amp;2 2&gt;/dev/null || :
@@ -67,25 +67,25 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 umask 077
-# /run may be noexec on Unraid. Use the executable installation filesystem
-# for this one temporary binary; the updater keeps runtime state under /run.
+# На Unraid /usr может быть overlayfs, а /run — noexec. Updater и его входной
+# архив требуют настоящий исполняемый tmpfs; приватный stage создаём в /tmp.
+# Права общего /tmp не меняем: mktemp под umask077 создаёт только stage0700.
 pig_begin prepare
-install -d -m 0755 /usr/local/libexec
-stage=$(mktemp -d /usr/local/libexec/plex-io-guard-update.XXXXXX)
+stage=$(mktemp -d /tmp/plex-io-guard-update.XXXXXX)
 pig_done
 pig_begin copy
-cp -- '/boot/config/plugins/plex-io-guard/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz' "$stage/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz"
+cp -- '/boot/config/plugins/plex-io-guard/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz' "$stage/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz"
 pig_done
 pig_begin checksum
-printf '%s  %s\n' '6d8f77f151da9957ca59f9e4ed4e77b05c5d8cddfc9c4627bd789ed7078ad176' "$stage/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz" | sha256sum -c -
+printf '%s  %s\n' 'd4ed94553efe03ad8c711778c4e7932d3e5b477505a3d2d80ca476b4547f5eb1' "$stage/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz" | sha256sum -c -
 pig_done
 pig_begin extract
-tar -xJOf "$stage/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz" usr/local/libexec/plex-io-guard/plex-io-guard-host &gt; "$stage/plex-io-guard-host"
+tar -xJOf "$stage/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz" usr/local/libexec/plex-io-guard/plex-io-guard-host &gt; "$stage/plex-io-guard-host"
 chmod 0700 "$stage/plex-io-guard-host"
 pig_done
 # Разовое разрешение root-оператора передаётся одним аргументом, без eval.
 # Updater проверяет точный fence; его окружение не сохраняет это разрешение.
-set -- update --package "$stage/plex-io-guard-2026.11.29_unmount.1-x86_64-1.txz" --sha256 '6d8f77f151da9957ca59f9e4ed4e77b05c5d8cddfc9c4627bd789ed7078ad176'
+set -- update --package "$stage/plex-io-guard-2026.11.29_unmount.2-x86_64-1.txz" --sha256 'd4ed94553efe03ad8c711778c4e7932d3e5b477505a3d2d80ca476b4547f5eb1'
 if [ -n "${PLEX_IO_GUARD_RECOVER_UNSTARTED_FENCE:-}" ]; then
   set -- "$@" --recover-unstarted-fence "$PLEX_IO_GUARD_RECOVER_UNSTARTED_FENCE"
 fi
@@ -109,7 +109,7 @@ fi
 pig_log() {
   local timestamp message
   timestamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2&gt;/dev/null) || timestamp=unavailable
-  message="timestamp=$timestamp operation=remove version=2026.11.29-unmount.1 phase=$1 result=$2 elapsed_s=$4 exit_code=$3"
+  message="timestamp=$timestamp operation=remove version=2026.11.29-unmount.2 phase=$1 result=$2 elapsed_s=$4 exit_code=$3"
   # Закрытый stderr может послать PIPE. Отдельный writer получает сигнал сам,
   # не прерывая lifecycle shell и не меняя обработку сигналов его детей.
   (printf '%s\n' "$message") &gt;&amp;2 2&gt;/dev/null || :
@@ -157,16 +157,16 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 pig_begin core
-/usr/local/libexec/plex-io-guard/plex-io-guard-host remove-core --id plugin-remove-core-2026.11.29-unmount.1
+/usr/local/libexec/plex-io-guard/plex-io-guard-host remove-core --id plugin-remove-core-2026.11.29-unmount.2
 pig_done
 pig_begin helper
-/usr/local/libexec/plex-io-guard/plex-io-guard-host remove-helper --id plugin-remove-2026.11.29-unmount.1
+/usr/local/libexec/plex-io-guard/plex-io-guard-host remove-helper --id plugin-remove-2026.11.29-unmount.2
 pig_done
 pig_begin web
-/usr/local/libexec/plex-io-guard/plex-io-guard-host remove-web --id plugin-remove-web-2026.11.29-unmount.1
+/usr/local/libexec/plex-io-guard/plex-io-guard-host remove-web --id plugin-remove-web-2026.11.29-unmount.2
 pig_done
 pig_begin guardian
-/usr/local/libexec/plex-io-guard/plex-io-guard-host retire-guardian --id plugin-remove-core-2026.11.29-unmount.1
+/usr/local/libexec/plex-io-guard/plex-io-guard-host retire-guardian --id plugin-remove-core-2026.11.29-unmount.2
 pig_done
 pig_begin package
 /sbin/removepkg plex-io-guard
