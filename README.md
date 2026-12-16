@@ -5,12 +5,11 @@ Unraid plugin. It contains release assets and stable/testing channel pointers.
 The private source repository is `bondarevky/plex-io-guard-private`, with default
 branch `dev`. Source history and credentials are kept separately.
 
-## Publication status
+## Channels
 
-The `testing` channel publishes [2026.11.9-native-updates.1](https://github.com/bondarevky/plex-io-guard/releases/tag/v2026.11.9-native-updates.1),
-the first public prerelease. Its assets and channel pointer have been verified
-without GitHub authentication. The `stable` channel has no published release yet;
-its URL becomes usable after an ordinary release is published.
+Use a channel once its PLG and matching `channel.json` have been published on
+`main`. See the [testing channel manifest](https://github.com/bondarevky/plex-io-guard/blob/main/testing/channel.json)
+for the version offered by testing. A release can be present in testing before a stable channel exists.
 
 | Channel | Native Plugin Manager URL |
 | --- | --- |
@@ -24,75 +23,54 @@ excluded. Both channels use plugin identity and basename `plex-io-guard` /
 
 ## Installation and updates
 
-After publication is verified, use the chosen channel URL in Unraid Plugins →
-Install Plugin. First installation defaults to dry-run. Configure Plex and
-qBittorrent through Settings → Plex IO Guard. Keep credentials on your Unraid
-host; never put them in this repository.
+Check your installed version against the selected channel's `channel.json`.
+For a first installation with no running Guard controller, stop the Unraid
+array and wait for it to unmount. An update from a running, reachable Guard
+controller can keep the array started: the installer stops Guard's services
+and verifies their shutdown before replacing the package.
 
-Unraid Plugin Manager and CA Auto Update own update checks and scheduling.
-Guard has no updater scheduler. Ordinary updates/reinstalls preserve settings,
-accounts, enrollment, holds and recovery journals. A same-version channel switch
-requires native forced reinstall of the chosen PLG. An older version requires
-the supported explicit clean transaction; `forced` alone cannot bypass downgrade
-checks. Do not delete journals to force an install.
+Use the selected URL in Unraid Plugins → Install Plugin, or run this command as
+root in the Unraid terminal to install from testing:
 
-### Move an existing offline installation to a channel
+```sh
+plugin install https://raw.githubusercontent.com/bondarevky/plex-io-guard/main/testing/plex-io-guard.plg
+```
 
-Use the verified `testing` release above, built for this public repository.
-The previous private `v2026.11.8-async-acquisition.1` bundle pins the old
-source provenance and public URLs. Its immutable assets must stay unchanged; it
-cannot be replayed here as the new distribution.
+The same command installs a newer version or moves a compatible offline
+installation to the channel. Keep the basename `plex-io-guard.plg`. A
+same-version channel switch requires `forced` after the URL; an ordinary
+upgrade to a newer version does not. The Guard updater still rejects an ordinary
+downgrade. Do not remove the plugin or repeat enrollment to switch channels.
 
-An installation still on the first GitHub release `v2026.11.6-ui-guard.1`
-(protocol1/journal1) can move directly to `2026.11.9-native-updates.1`
-(protocol2/journal3). Installing the later private
-`v2026.11.8-async-acquisition.1` first is unnecessary. Compatible old state is
-preserved; unknown compatibility generations are rejected.
+After Plugin Manager reports success, check the following:
 
-1. Check your installed source version in Versions / self-diagnostics. Compare it
-   with this repository's `testing/channel.json` or `stable/channel.json`. The
-   target must be equal or newer by SemVer. If stable is absent or older, keep
-   your offline installation or use an eligible testing release.
-2. On Unraid, as root, run **one** command after the selected feed is published:
+- The saved PLG at `/boot/config/plugins/plex-io-guard.plg` contains the selected
+  channel's `pluginURL`. Keep the matching TXZ in
+  `/boot/config/plugins/plex-io-guard/`. Plugin Manager / CA Auto Update owns
+  subsequent update checks and scheduling.
+- With the array started, run `/usr/local/libexec/plex-io-guard/plex-io-guard-host status`
+  to check the running version and state. Run
+  `/usr/local/libexec/plex-io-guard/plex-io-guard-host config status` for
+  `runtime_ready` and the configuration transaction phase. On a first
+  installation the default is dry-run; enter credentials in Settings → Plex IO Guard.
+- On reboot, Plugin Manager may run before Unraid knows the array state.
+  A matching saved channel PLG, cached package and receipt from the preceding
+  installation can restore that same release to RAM. A successful
+  `boot_package_commit` with `waiting_for_startup_event` confirms package
+  restoration; check runtime status separately after the array starts.
+  An offline PLG generated without a TXZ `FILE/SHA256` entry cannot perform
+  this early restore.
 
-   ```sh
-   plugin install https://raw.githubusercontent.com/bondarevky/plex-io-guard/main/testing/plex-io-guard.plg forced
-   ```
-
-   Or, for stable:
-
-   ```sh
-   plugin install https://raw.githubusercontent.com/bondarevky/plex-io-guard/main/stable/plex-io-guard.plg forced
-   ```
-
-   Keep the basename `plex-io-guard.plg`; do not install a channel-suffixed asset
-   under a different basename. `forced` also permits a same-version channel
-   switch, while the updater still rejects an ordinary downgrade.
-3. Wait for installation success, then check the live controller version and
-   state with `/usr/local/libexec/plex-io-guard/plex-io-guard-host status`. Check
-   `runtime_ready` with
-   `/usr/local/libexec/plex-io-guard/plex-io-guard-host config status`. Check source and
-   recovery health in the dashboard. The saved native PLG at
-   `/boot/config/plugins/plex-io-guard.plg` should have the selected channel's
-   `pluginURL`; Plugin Manager / CA Auto Update owns subsequent update checks.
-
-Do not uninstall, reset state or repeat enrollment. This ordinary update preserves
-config, credentials, apply/dry-run, accounts, enrollment, holds, budgets and
-recovery journals. Only Guard services stop during replacement. If installation
-fails, retain the target package/PLG and diagnostics and retry the same target;
-do not remove journals, locks or receipts to bypass the failure.
-
-The first update from `v2026.11.6-ui-guard.1`, whose legacy controller has no
-`native-budget-stop-v1`, cannot
-grant fast budget restore: it lacks the required checkpoint proof. Budgets return
-through normal fresh observations and ramping. A capable controller still needs
-all restore checks; service readiness and restored limits are separate facts.
-Interrupted installation or reboot never creates a fast-restore grant.
+Ordinary updates preserve configuration, enrollment and recovery journals.
+If an update fails, retain the exact target PLG, TXZ and diagnostics. Inspect
+the failing phase before retrying the same target: a moving channel URL can
+already point to a different release. Do not delete locks, receipts or journals
+to force the replacement.
 
 ## Assets and trust
 
 Each release contains its TXZ, three PLGs, release.json, distribution.json and
-SHA256SUMS. PLGs pin immutable archive URLs and hashes. Feed pointers are advanced
+SHA256SUMS. The channel PLGs pin the immutable archive URL and hash. Feed pointers are advanced
 only after all assets can be downloaded anonymously and verified. A later older
 publish does not roll back a newer channel. A checksum validates bytes; it does
 not prove live acceptance on a particular Unraid host.
