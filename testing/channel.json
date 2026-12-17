@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "5eb5ccc2158c15e1576f7021f279addd0fc521624c0f5b351f48331fbc10a684",
-  "plugin_version": "u1.0042026.00212.00215.0.1626F6F742D726573746F7265.00012",
-  "version": "2026.12.15-boot-restore.2"
+  "descriptor_digest": "b0b26caae9f8f343c6cbbfcb78ed74ba49ae63d7045c75d43949117b5bcb06c1",
+  "plugin_version": "u1.0042026.00212.00218.0.17A66732D6A6F75726E616C.00011",
+  "version": "2026.12.18-zfs-journal.1"
 }
