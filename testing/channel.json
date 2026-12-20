@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "b0b26caae9f8f343c6cbbfcb78ed74ba49ae63d7045c75d43949117b5bcb06c1",
-  "plugin_version": "u1.0042026.00212.00218.0.17A66732D6A6F75726E616C.00011",
-  "version": "2026.12.18-zfs-journal.1"
+  "descriptor_digest": "8ea61136978660b51d2a3767da6f0daefb509e5f6074168760153707d6a3011f",
+  "plugin_version": "u1.0042026.00212.00220.0.1746F7272656E742D7374617465.00011",
+  "version": "2026.12.20-torrent-state.1"
 }
