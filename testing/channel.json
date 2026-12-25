@@ -1,5 +1,5 @@
 {
-  "descriptor_digest": "5a8ff2627392a8656d4a9540dbe3d54377061c2050b628eae10ae1cf8693ba68",
-  "plugin_version": "u1.0042026.00212.00224.0.1706C6163656D656E742D66726573686E657373.00011",
-  "version": "2026.12.24-placement-freshness.1"
+  "descriptor_digest": "2f7afac5748ea45bdfaacb981703ff5e238cc6b7328598f2d9845ce4f0b3430c",
+  "plugin_version": "u1.0042026.00212.00225.0.1706C65782D706C61796261636B.00011",
+  "version": "2026.12.25-plex-playback.1"
 }
